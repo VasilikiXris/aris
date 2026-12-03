@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Ταξινόμησε τον Άρη</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#1a0c0a;
+    --bg-panel:#2a1410;
+    --bg-panel-2:#35190f;
+    --rust:#ff7a45;
+    --sand:#f4c791;
+    --teal:#6ee7b7;
+    --coral:#ff6b6b;
+    --sky:#8fb8ff;
+    --text-light:#fbf1e6;
+    --text-dim:#c9a998;
+    --border-soft:rgba(244,199,145,.28);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{
+    margin:0;padding:0;height:100%;
+    background:radial-gradient(ellipse 120% 80% at 50% -10%, #5a2316 0%, var(--bg-deep) 55%, #0c0605 100%);
+    font-family:'Nunito',sans-serif;color:var(--text-light);overflow:hidden;
+  }
+  .starfield{position:fixed;inset:0;z-index:0;pointer-events:none;}
+  .star{position:absolute;background:#fff;border-radius:50%;opacity:.6;animation:twinkle 3.5s ease-in-out infinite;}
+  @keyframes twinkle{0%,100%{opacity:.15}50%{opacity:.85}}
+
+  .app{position:relative;z-index:1;max-width:940px;margin:0 auto;height:100vh;display:flex;flex-direction:column;padding:12px 14px 10px;}
+
+  header.top{flex-shrink:0;text-align:center;padding:2px 4px 6px;}
+  header.top h1{font-family:'Baloo 2',sans-serif;font-size:1.3rem;font-weight:700;color:var(--rust);margin:0 0 2px;}
+  header.top p{margin:0;font-size:.85rem;color:var(--text-dim);}
+
+  .scoreboard{flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:6px 0 8px;}
+  .stat{
+    font-family:'Baloo 2',sans-serif;font-weight:600;font-size:.82rem;
+    background:rgba(255,255,255,.05);border:1px solid var(--border-soft);border-radius:999px;
+    padding:6px 13px;display:flex;align-items:center;gap:5px;
+  }
+  .stat.correct{color:var(--teal);border-color:rgba(110,231,183,.35)}
+  .stat.wrong{color:var(--coral);border-color:rgba(255,107,107,.35)}
+  .stat span{font-family:'Nunito',sans-serif;font-weight:800}
+  .reset-btn{
+    font-family:'Baloo 2',sans-serif;font-weight:600;font-size:.82rem;
+    background:linear-gradient(135deg,var(--rust),#d9552b);color:#fff;border:none;border-radius:999px;
+    padding:7px 15px;cursor:pointer;transition:transform .15s;
+  }
+  .reset-btn:hover{transform:translateY(-1px)}
+
+  .fact-bar{
+    flex-shrink:0;min-height:44px;margin-bottom:8px;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:.85rem;font-weight:700;line-height:1.35;
+    padding:8px 14px;border-radius:12px;
+    background:rgba(244,199,145,.07);border:1px dashed var(--border-soft);color:var(--text-dim);
+  }
+  .fact-bar.ok{background:rgba(110,231,183,.12);border:1px solid rgba(110,231,183,.45);color:var(--teal);}
+  .fact-bar.bad{background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.4);color:#ffb3b3;}
+  .fact-bar.show{animation:factPop .35s ease;}
+  @keyframes factPop{0%{transform:scale(.96);opacity:.4}60%{transform:scale(1.02)}100%{transform:scale(1);opacity:1}}
+
+  .zones{flex-shrink:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding-bottom:10px;}
+  .zone{
+    background:linear-gradient(180deg,var(--bg-panel),var(--bg-panel-2));
+    border:2px dashed rgba(201,169,152,.35);border-radius:16px;
+    padding:9px 8px 8px;min-height:122px;display:flex;flex-direction:column;
+    transition:border-color .2s,box-shadow .2s,background .2s;
+  }
+  .zone.hover{border-color:var(--rust);box-shadow:0 0 0 3px rgba(255,122,69,.18);background:linear-gradient(180deg,#3a1a12,#44200f);}
+  .zone.correct-flash{border-color:var(--teal);box-shadow:0 0 18px rgba(110,231,183,.5);animation:zpulse .35s ease;}
+  .zone.wrong-flash{border-color:var(--coral);animation:zshake .4s ease;}
+  @keyframes zpulse{0%{transform:scale(1)}50%{transform:scale(1.03)}100%{transform:scale(1)}}
+  @keyframes zshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+  .zone-head{display:flex;align-items:center;gap:6px;margin-bottom:5px;}
+  .zone-icon{font-size:1.05rem;line-height:1}
+  .zone-title{font-family:'Baloo 2',sans-serif;font-size:.76rem;font-weight:700;color:var(--sand);line-height:1.15;}
+  .zone-count{margin-left:auto;font-size:.68rem;font-weight:800;color:var(--text-dim);background:rgba(255,255,255,.07);border-radius:999px;padding:2px 7px;flex-shrink:0;}
+  .zone-count.full{color:var(--teal)}
+  .zone-body{flex:1;display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px;}
+  .zone-hint{font-size:.68rem;color:rgba(201,169,152,.6);font-style:italic;align-self:center;margin:auto;text-align:center;padding:4px;}
+  .placed-chip{
+    background:rgba(110,231,183,.14);border:1px solid rgba(110,231,183,.4);border-radius:8px;
+    padding:3px 6px;font-size:.68rem;font-weight:700;color:var(--teal);
+    display:flex;align-items:center;gap:3px;animation:chip .3s ease;
+  }
+  @keyframes chip{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+
+  .pool-wrap{flex:1;min-height:0;display:flex;flex-direction:column;background:rgba(12,6,5,.4);border:1px solid rgba(244,199,145,.14);border-radius:16px;padding:10px 10px 12px;}
+  .pool-label{margin:0 0 8px 2px;font-size:.78rem;font-weight:700;color:var(--text-dim);flex-shrink:0;}
+  .pool{flex:1;overflow-y:auto;display:flex;flex-wrap:wrap;align-content:flex-start;gap:9px;padding-bottom:4px;}
+  .pool::-webkit-scrollbar{width:8px}
+  .pool::-webkit-scrollbar-thumb{background:rgba(244,199,145,.25);border-radius:8px}
+
+  .card{
+    touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+    display:flex;align-items:center;gap:7px;
+    background:linear-gradient(135deg,#4a2418,#35190f);
+    border:1px solid rgba(244,199,145,.35);border-radius:12px;padding:9px 13px;
+    cursor:grab;box-shadow:0 3px 10px rgba(0,0,0,.35);
+  }
+  .card .emoji{font-size:1.15rem}
+  .card .name{font-family:'Baloo 2',sans-serif;font-weight:600;font-size:.85rem;color:var(--text-light);}
+  .card.lifted{opacity:.25}
+  .card.placed{display:none}
+  .card.ghost{border-color:var(--rust);box-shadow:0 12px 28px rgba(0,0,0,.55);cursor:grabbing;}
+
+  .overlay{position:fixed;inset:0;z-index:3000;background:rgba(12,6,5,.85);display:none;align-items:center;justify-content:center;padding:20px;}
+  .overlay.show{display:flex}
+  .overlay-card{
+    background:linear-gradient(180deg,var(--bg-panel),var(--bg-panel-2));
+    border:1px solid rgba(244,199,145,.4);border-radius:22px;padding:28px 24px;max-width:390px;text-align:center;
+    box-shadow:0 25px 60px -15px rgba(0,0,0,.7);animation:opop .35s cubic-bezier(.34,1.56,.64,1);position:relative;overflow:hidden;
+  }
+  @keyframes opop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+  .overlay-card h2{font-family:'Baloo 2',sans-serif;color:var(--rust);font-size:1.4rem;margin:0 0 8px}
+  .overlay-card p{color:var(--text-dim);font-size:.9rem;margin:0 0 14px;line-height:1.5}
+  .funfact{background:rgba(244,199,145,.08);border:1px dashed var(--border-soft);border-radius:12px;padding:10px 12px;font-size:.82rem;color:var(--sand);margin-bottom:16px;line-height:1.45;}
+  .overlay-score{display:flex;justify-content:center;gap:14px;margin-bottom:18px}
+  .overlay-score div{background:rgba(255,255,255,.06);border-radius:12px;padding:10px 16px}
+  .overlay-score .num{font-family:'Baloo 2',sans-serif;font-size:1.3rem;font-weight:700;display:block}
+  .overlay-score .c .num{color:var(--teal)}
+  .overlay-score .w .num{color:var(--coral)}
+  .overlay-score .lbl{font-size:.68rem;color:var(--text-dim)}
+  .play-again{
+    font-family:'Baloo 2',sans-serif;font-weight:700;font-size:.95rem;
+    background:linear-gradient(135deg,var(--rust),#d9552b);color:#fff;border:none;border-radius:999px;
+    padding:11px 26px;cursor:pointer;box-shadow:0 6px 16px rgba(255,122,69,.35);
+  }
+  .confetti{position:absolute;top:-10px;width:8px;height:14px;opacity:.9;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(480px) rotate(360deg);opacity:0}}
+
+  @media (max-width:760px){.zones{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:480px){
+    header.top h1{font-size:1.05rem}.stat{font-size:.72rem;padding:5px 10px}
+    .zone-title{font-size:.68rem}.card .name{font-size:.78rem}.fact-bar{font-size:.78rem}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="starfield" id="starfield"></div>
+
+<div class="app">
+  <header class="top">
+    <h1>🔴 Ταξινόμησε τον Άρη</h1>
+    <p>Σύρε κάθε κάρτα στη σωστή κατηγορία!</p>
+  </header>
+
+  <div class="scoreboard">
+    <div class="stat correct">✅ Σωστές: <span id="correctCount">0</span></div>
+    <div class="stat wrong">❌ Λάθος: <span id="wrongCount">0</span></div>
+    <div class="stat">🗂️ <span id="placedCount">0</span>/8</div>
+    <button class="reset-btn" id="resetBtn">🔄 Επανεκκίνηση</button>
+  </div>
+
+  <div class="fact-bar" id="factBar">💡 Πάρε μια κάρτα και σύρε τη στην κατηγορία που νομίζεις ότι ταιριάζει!</div>
+
+  <div class="zones" id="zones"></div>
+
+  <div class="pool-wrap">
+    <p class="pool-label">Κάρτες προς τοποθέτηση:</p>
+    <div class="pool" id="pool"></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="overlay-card" id="overlayCard">
+    <h2 id="overlayTitle">Συγχαρητήρια! 🎉</h2>
+    <p id="overlayText">Ταξινόμησες όλα όσα ξέρουμε για τον Άρη!</p>
+    <div class="funfact">🤓 Ήξερες ότι; Ο Άρης είναι κρύος και ξηρός, αλλά οι επιστήμονες βρήκαν σημάδια ότι κάποτε κυλούσε νερό πάνω του!</div>
+    <div class="overlay-score">
+      <div class="c"><span class="num" id="finalCorrect">0</span><span class="lbl">Σωστές με την 1η προσπάθεια</span></div>
+      <div class="w"><span class="num" id="finalWrong">0</span><span class="lbl">Λάθος προσπάθειες</span></div>
+    </div>
+    <button class="play-again" id="playAgainBtn">🚀 Παίξε ξανά</button>
+  </div>
+</div>
+
+<script>
+  // ---------- Starfield ----------
+  const sf=document.getElementById('starfield');
+  for(let i=0;i<70;i++){
+    const s=document.createElement('div');s.className='star';
+    const z=Math.random()*2+.6;s.style.width=z+'px';s.style.height=z+'px';
+    s.style.top=Math.random()*100+'%';s.style.left=Math.random()*100+'%';
+    s.style.animationDelay=(Math.random()*3.5)+'s';sf.appendChild(s);
+  }
+
+  // ---------- Data (aligned with the 2nd video lesson) ----------
+  const CATEGORIES=[
+    {id:'soil',  icon:'🔴', title:'Έδαφος και χρώμα', hint:'Από τι είναι το έδαφος και τι χρώμα έχει'},
+    {id:'temp',  icon:'🌡️', title:'Θερμοκρασία',      hint:'Πόσο κρύο ή ζέστη κάνει'},
+    {id:'air',   icon:'🌫️', title:'Ατμόσφαιρα',       hint:'Ο αέρας γύρω από τον Άρη'},
+    {id:'water', icon:'💧', title:'Νερό',              hint:'Πού βρίσκεται το νερό'}
+  ];
+
+  const CARDS=[
+    {id:1, name:'Σίδηρος που σκουριάζει',   emoji:'🔩', category:'soil',  fact:'Το έδαφος του Άρη περιέχει σίδηρο που έχει σκουριάσει — γι\' αυτό ο Άρης είναι κόκκινος!'},
+    {id:2, name:'Κόκκινο χρώμα',            emoji:'🔴', category:'soil',  fact:'Ο Άρης φαίνεται κόκκινος επειδή το έδαφός του έχει σκουριασμένο σίδηρο.'},
+
+    {id:3, name:'Μείον 85 βαθμοί Φαρενάιτ', emoji:'🥶', category:'temp',  fact:'Η μέση θερμοκρασία του Άρη είναι μείον 85 βαθμοί Φαρενάιτ.'},
+    {id:4, name:'Κρύος πλανήτης',           emoji:'❄️', category:'temp',  fact:'Ο Άρης είναι ένας κρύος και ξηρός πλανήτης.'},
+
+    {id:5, name:'Πολύ λεπτή ατμόσφαιρα',    emoji:'🌫️', category:'air',   fact:'Ο Άρης έχει πολύ λεπτή ατμόσφαιρα.'},
+    {id:6, name:'Ο αέρας δεν αναπνέεται',   emoji:'😮💨', category:'air',   fact:'Οι άνθρωποι δεν μπορούν να αναπνεύσουν τον αέρα του Άρη.'},
+
+    {id:7, name:'Παγωμένο νερό στο έδαφος', emoji:'🧊', category:'water', fact:'Σήμερα το νερό του Άρη βρίσκεται κυρίως παγωμένο στο έδαφος.'},
+    {id:8, name:'Αρχαίες πλημμύρες',        emoji:'🌊', category:'water', fact:'Οι επιστήμονες βρήκαν σημάδια από αρχαίες πλημμύρες στον Άρη.'}
+  ];
+  const PER_ZONE=2, TOTAL=CARDS.length;
+
+  // ---------- State ----------
+  let correctCount=0, wrongCount=0, placedCount=0, firstTryCount=0;
+  let currentDrag=null;
+  const zoneEls={};
+
+  const zonesContainer=document.getElementById('zones');
+  const poolContainer=document.getElementById('pool');
+  const correctEl=document.getElementById('correctCount');
+  const wrongEl=document.getElementById('wrongCount');
+  const placedEl=document.getElementById('placedCount');
+  const overlay=document.getElementById('overlay');
+  const factBar=document.getElementById('factBar');
+
+  const shuffle=a=>{const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;};
+
+  function showFact(type,text){
+    factBar.className='fact-bar '+type;
+    factBar.textContent=text;
+    void factBar.offsetWidth;
+    factBar.classList.add('show');
+  }
+
+  // ---------- Build ----------
+  function buildZones(){
+    zonesContainer.innerHTML='';
+    CATEGORIES.forEach(cat=>{
+      const zone=document.createElement('div');zone.className='zone';
+      zone.innerHTML=
+        `<div class="zone-head"><span class="zone-icon">${cat.icon}</span><span class="zone-title">${cat.title}</span><span class="zone-count" id="count-${cat.id}">0/${PER_ZONE}</span></div>`+
+        `<div class="zone-body"><span class="zone-hint">${cat.hint}</span></div>`;
+      zonesContainer.appendChild(zone);
+      zoneEls[cat.id]={el:zone,bodyEl:zone.querySelector('.zone-body'),countEl:zone.querySelector('.zone-count'),filled:0,title:cat.title};
+    });
+  }
+
+  function buildPool(){
+    poolContainer.innerHTML='';
+    shuffle(CARDS).forEach(card=>{
+      const el=document.createElement('div');el.className='card';
+      el.innerHTML=`<span class="emoji">${card.emoji}</span><span class="name">${card.name}</span>`;
+      el.addEventListener('pointerdown',e=>startDrag(e,card,el));
+      poolContainer.appendChild(el);
+    });
+  }
+
+  // ---------- Drag logic (floating "ghost" so the card is never clipped) ----------
+  function zoneAtPoint(x,y){
+    for(const id in zoneEls){
+      const r=zoneEls[id].el.getBoundingClientRect();
+      if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom) return id;
+    }
+    return null;
+  }
+
+  function startDrag(e,card,el){
+    if(currentDrag||el.classList.contains('placed')||el.classList.contains('lifted')) return;
+    e.preventDefault();
+    const rect=el.getBoundingClientRect();
+    const ghost=el.cloneNode(true);
+    ghost.classList.add('ghost');
+    ghost.style.cssText=`position:fixed;left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;margin:0;z-index:2000;pointer-events:none;transform:scale(1.06) rotate(-2deg);`;
+    document.body.appendChild(ghost);
+    el.classList.add('lifted');
+    currentDrag={card,el,ghost,offX:e.clientX-rect.left,offY:e.clientY-rect.top,w:rect.width,h:rect.height};
+    window.addEventListener('pointermove',onMove);
+    window.addEventListener('pointerup',onUp);
+    window.addEventListener('pointercancel',onUp);
+  }
+
+  function onMove(e){
+    if(!currentDrag) return;
+    const g=currentDrag.ghost;
+    g.style.left=(e.clientX-currentDrag.offX)+'px';
+    g.style.top=(e.clientY-currentDrag.offY)+'px';
+    const id=zoneAtPoint(e.clientX,e.clientY);
+    Object.values(zoneEls).forEach(z=>z.el.classList.remove('hover'));
+    if(id) zoneEls[id].el.classList.add('hover');
+  }
+
+  function onUp(e){
+    if(!currentDrag) return;
+    window.removeEventListener('pointermove',onMove);
+    window.removeEventListener('pointerup',onUp);
+    window.removeEventListener('pointercancel',onUp);
+    Object.values(zoneEls).forEach(z=>z.el.classList.remove('hover'));
+    const d=currentDrag;currentDrag=null;
+    const id=e.type==='pointercancel'?null:zoneAtPoint(e.clientX,e.clientY);
+    if(id&&id===d.card.category) handleCorrect(d,id);
+    else if(id) handleWrong(d,id);
+    else returnHome(d);
+  }
+
+  function handleCorrect(d,zoneId){
+    if(!d.card.missed) firstTryCount++;
+    correctCount++;updateScore();
+    const zone=zoneEls[zoneId];
+    const tb=zone.bodyEl.getBoundingClientRect();
+    const g=d.ghost;
+    g.style.transition='left .38s cubic-bezier(.4,0,.2,1), top .38s cubic-bezier(.4,0,.2,1), transform .38s ease, opacity .38s ease';
+    g.style.left=(tb.left+tb.width/2-d.w/2)+'px';
+    g.style.top=(tb.top+tb.height/2-d.h/2)+'px';
+    g.style.transform='scale(.25)';
+    g.style.opacity='0';
+    zone.el.classList.add('correct-flash');
+    setTimeout(()=>zone.el.classList.remove('correct-flash'),400);
+    showFact('ok','✅ '+d.card.fact);
+
+    setTimeout(()=>{
+      g.remove();
+      d.el.classList.add('placed');
+      const hint=zone.bodyEl.querySelector('.zone-hint');if(hint)hint.remove();
+      const chip=document.createElement('div');chip.className='placed-chip';
+      chip.innerHTML=`<span>${d.card.emoji}</span><span>${d.card.name}</span>`;
+      zone.bodyEl.appendChild(chip);
+      zone.filled++;zone.countEl.textContent=zone.filled+'/'+PER_ZONE;
+      if(zone.filled===PER_ZONE) zone.countEl.classList.add('full');
+      placedCount++;updateScore();
+      if(placedCount>=TOTAL) setTimeout(showCompletion,300);
+    },390);
+  }
+
+  function handleWrong(d,zoneId){
+    d.card.missed=true;
+    wrongCount++;updateScore();
+    const zone=zoneEls[zoneId];
+    zone.el.classList.add('wrong-flash');
+    setTimeout(()=>zone.el.classList.remove('wrong-flash'),420);
+    showFact('bad',`❌ Όχι ακόμη! Η κάρτα «${d.card.name}» δεν ταιριάζει στην κατηγορία «${zone.title}». Δοκίμασε ξανά! 💪`);
+    returnHome(d);
+  }
+
+  function returnHome(d){
+    const r=d.el.getBoundingClientRect();
+    const g=d.ghost;
+    g.style.transition='left .35s cubic-bezier(.34,1.3,.4,1), top .35s cubic-bezier(.34,1.3,.4,1), transform .35s ease';
+    g.style.left=r.left+'px';
+    g.style.top=r.top+'px';
+    g.style.transform='scale(1) rotate(0deg)';
+    setTimeout(()=>{g.remove();d.el.classList.remove('lifted');},360);
+  }
+
+  function updateScore(){
+    correctEl.textContent=correctCount;
+    wrongEl.textContent=wrongCount;
+    placedEl.textContent=placedCount;
+  }
+
+  // ---------- Completion ----------
+  function showCompletion(){
+    document.getElementById('finalCorrect').textContent=firstTryCount+'/'+TOTAL;
+    document.getElementById('finalWrong').textContent=wrongCount;
+    const t=document.getElementById('overlayTitle'),p=document.getElementById('overlayText');
+    if(wrongCount===0){t.textContent='Τέλειο αποτέλεσμα! 🌟';p.textContent='Ταξινόμησες όλες τις κάρτες σωστά με την πρώτη προσπάθεια!';}
+    else{t.textContent='Συγχαρητήρια! 🎉';p.textContent='Ταξινόμησες όλα όσα ξέρουμε για τον Άρη!';}
+    overlay.classList.add('show');
+    const card=document.getElementById('overlayCard');
+    const colors=['#ff7a45','#f4c791','#6ee7b7','#8fb8ff','#fbf1e6'];
+    for(let i=0;i<40;i++){
+      const c=document.createElement('div');c.className='confetti';
+      c.style.left=Math.random()*100+'%';
+      c.style.background=colors[Math.floor(Math.random()*colors.length)];
+      c.style.animationDuration=(1.6+Math.random()*1.2)+'s';
+      c.style.animationDelay=(Math.random()*.4)+'s';
+      card.appendChild(c);setTimeout(()=>c.remove(),3300);
+    }
+  }
+
+  function resetGame(){
+    document.querySelectorAll('.card.ghost').forEach(g=>g.remove());
+    currentDrag=null;
+    correctCount=0;wrongCount=0;placedCount=0;firstTryCount=0;CARDS.forEach(c=>{c.missed=false;});updateScore();
+    overlay.classList.remove('show');
+    factBar.className='fact-bar';
+    factBar.textContent='💡 Πάρε μια κάρτα και σύρε τη στην κατηγορία που νομίζεις ότι ταιριάζει!';
+    buildZones();buildPool();
+  }
+  document.getElementById('resetBtn').addEventListener('click',resetGame);
+  document.getElementById('playAgainBtn').addEventListener('click',resetGame);
+
+  buildZones();buildPool();
+</script>
+</body>
+</html>
